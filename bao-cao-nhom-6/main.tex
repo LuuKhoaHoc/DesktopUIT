@@ -1,0 +1,829 @@
+% !TEX program = lualatex
+% ==============================================================================
+% SS004.6 — BÁO CÁO KHẢO SÁT VỊ TRÍ VIỆC LÀM & HỢP ĐỒNG NHÓM 6
+% Archetype: Architectural Blueprint × Swiss Asymmetric Grid
+% Signature Accent: #7FBBB3
+% Engine: LuaLaTeX / XeLaTeX (Compatible with Overleaf)
+% ==============================================================================
+
+\documentclass[10pt,a4paper]{article}
+
+% --- Typography & Micro-typographic Refinement ---
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+% Allow clean line breaks inside long hex URLs (e.g., Overleaf share links)
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
+\def\UrlBreaks{\do\/\do-\do\#\do\_\do\.\do\a\do\b\do\c\do\d\do\e\do\f%
+  \do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t%
+  \do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+
+% --- Asymmetric Swiss Grid Geometry (A4: 210mm x 297mm) ---
+\geometry{
+  a4paper,
+  left=4.8cm,
+  right=1.8cm,
+  top=2.25cm,
+  bottom=2.15cm,
+  headheight=14pt,
+  headsep=16pt,
+  footskip=24pt
+}
+
+% --- Font Pairing (Vietnamese-native) ---
+% Be Vietnam Pro: thiết kế bởi người Việt, dấu thanh chồng (ễ, ợ, ữ) cân chỉnh chuẩn.
+% IBM Plex Mono: mono có hỗ trợ đầy đủ tiếng Việt cho nhãn kỹ thuật.
+% Font được đóng gói trong thư mục fonts/ để biên dịch ổn định trên Overleaf.
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{BeVietnamPro}[
+  Path = fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-SemiBold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-SemiBoldItalic
+]
+\setsansfont{BeVietnamPro}[
+  Path = fonts/,
+  Extension = .ttf,
+  UprightFont = *-Regular,
+  BoldFont = *-ExtraBold,
+  ItalicFont = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+\setmonofont{IBMPlexMono}[
+  Path = fonts/,
+  Extension = .ttf,
+  Scale = 0.88,
+  UprightFont = *-Regular,
+  BoldFont = *-SemiBold
+]
+
+% Be Vietnam Pro có khoảng trắng hẹp (0.23em); heading đậm cỡ lớn cần nới để chữ không dính.
+\newcommand{\displayspace}{\spaceskip=0.32em plus 0.08em minus 0.03em\relax}
+
+\linespread{1.36}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\sloppy
+\emergencystretch=1.5em
+% Tiếng Việt không ngắt âm tiết; tắt hyphenation (mẫu tiếng Anh) để tránh "AS-PICE", "Middle-ware".
+\hyphenpenalty=10000
+\exhyphenpenalty=50
+
+% --- Strict 4-Token Color System (+ high-contrast link shade of accent) ---
+\definecolor{paper}{HTML}{F8F7F4}       % Warm Architectural Off-White
+\definecolor{ink}{HTML}{141413}         % Deep Carbon
+\definecolor{stone}{HTML}{686661}       % Muted Stone (Rules & Metadata)
+\definecolor{accent}{HTML}{7FBBB3}      % Signature Accent (User-specified)
+\definecolor{accentdeep}{HTML}{3F7A72}  % Legible Deep Accent for small links/labels
+\definecolor{accenttint}{HTML}{EEF5F4}  % Soft tint of #7FBBB3 for subtle accents
+\definecolor{rulelight}{HTML}{DCDAD4}   % Hairline divider
+
+\color{ink}
+
+% --- Hyperref Configuration ---
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentdeep,
+  urlcolor=accentdeep,
+  pdftitle={SS004.6 - Nhóm 6 - Senior Embedded Systems Engineer},
+  pdfauthor={Nguyễn Lâm Thanh Quý, Dương Thanh Quí, Lưu Khoa Học, Lê Thị Len},
+  pdfsubject={Hợp đồng nhóm và Khảo sát vị trí việc làm Kỹ sư hệ thống nhúng cấp cao}
+}
+
+% --- Pure LaTeX Needspace (eliminates orphaned headings) ---
+\makeatletter
+\newcommand{\needspace}[1]{%
+  \par\penalty-100\begingroup
+  \setlength{\dimen@}{#1}%
+  \advance\dimen@-\pagegoal
+  \advance\dimen@\pagetotal
+  \ifdim\dimen@>0pt\newpage\fi
+  \endgroup
+}
+\makeatother
+
+% --- 2-Digit Zero-Padded Page Counter ---
+\newcommand{\twodigit}[1]{\ifnum#1<10 0\fi\number#1}
+
+% --- Uniform Baseline Table Header Helper ---
+\newcommand{\thl}[1]{\multicolumn{1}{@{}l}{\ttfamily\footnotesize\color{stone}#1}}
+\newcommand{\thc}[1]{\multicolumn{1}{c}{\ttfamily\footnotesize\color{stone}#1}}
+\newcommand{\thr}[1]{\multicolumn{1}{r@{}}{\ttfamily\footnotesize\color{stone}#1}}
+\newcommand{\thla}[1]{\multicolumn{1}{@{}l}{\ttfamily\footnotesize\color{accentdeep}#1}}
+
+% --- Architectural Running Header, Footer & Edge-Pinned Vertical Label ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancyhead[L]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[rulelight, line width=0.4pt]
+      ($(current page.north west)+(1.4cm,-1.52cm)$) --
+      ($(current page.north east)+(-1.4cm,-1.52cm)$);
+    \node[anchor=south west, inner sep=0pt, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+      at ($(current page.north west)+(1.4cm,-1.38cm)$)
+      {SS004.6 \textcolor{accent}{//} NHÓM 6 — KỸ NĂNG NGHỀ NGHIỆP};
+    \node[anchor=south east, inner sep=0pt, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+      at ($(current page.north east)+(-1.4cm,-1.38cm)$)
+      {SENIOR EMBEDDED SYSTEMS ENGINEER};
+    \node[anchor=center, rotate=-90, font=\ttfamily\fontsize{6.8}{8}\selectfont, text=stone!75]
+      at ($(current page.east)+(-0.68cm,0cm)$)
+      {UIT \textcolor{accent}{\textbullet} SS004.6 \textcolor{accent}{\textbullet} ARCHITECTURE DOSSIER \textcolor{accent}{\textbullet} TEAM 06};
+    \draw[rulelight, line width=0.4pt]
+      ($(current page.north west)+(4.35cm,-1.52cm)$) --
+      ($(current page.south west)+(4.35cm,1.52cm)$);
+    \draw[rulelight, line width=0.4pt]
+      ($(current page.south west)+(1.4cm,1.52cm)$) --
+      ($(current page.south east)+(-1.4cm,1.52cm)$);
+    \node[anchor=north west, inner sep=0pt, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+      at ($(current page.south west)+(1.4cm,1.38cm)$)
+      {GVHD: TOANNV@UIT.EDU.VN};
+    \node[anchor=north east, inner sep=0pt, font=\ttfamily\bfseries\fontsize{8}{9}\selectfont, text=ink]
+      at ($(current page.south east)+(-1.4cm,1.38cm)$)
+      {\textcolor{accentdeep}{P.} \twodigit{\value{page}}};
+  \end{tikzpicture}%
+}
+
+% --- Architectural Section Opener (Left-rail Giant Numeral + Main Title) ---
+\newcommand{\archsection}[3]{%
+  \phantomsection
+  \addcontentsline{toc}{section}{#1. #3}
+  \needspace{7\baselineskip}
+  \vspace*{2pt}
+  \noindent\makebox[0pt][r]{%
+    \raisebox{0pt}[0pt][0pt]{%
+      \parbox[t]{2.85cm}{%
+        \raggedleft\linespread{1.05}\selectfont
+        {\sffamily\bfseries\fontsize{38}{38}\selectfont\color{accent}#1}\\[4pt]
+        {\ttfamily\fontsize{7}{9}\selectfont\color{stone}#2}%
+      }%
+    }\hspace{0.75cm}%
+  }%
+  \parbox[t]{\linewidth}{%
+    \vspace*{2pt}
+    {\sffamily\bfseries\fontsize{20}{23}\selectfont\displayspace\color{ink}#3}\\[6pt]
+    {\color{accent}\rule{2.2cm}{2pt}}{\color{rulelight}\rule{\dimexpr\linewidth-2.2cm\relax}{0.5pt}}%
+  }%
+  \par\vspace{8pt}
+}
+
+% --- Subsection Heading ---
+\newcommand{\archsub}[2]{%
+  \needspace{6\baselineskip}
+  \vspace{6pt}
+  \noindent\makebox[0pt][r]{%
+    \raisebox{0pt}[0pt][0pt]{%
+      \parbox[t]{2.85cm}{\raggedleft\ttfamily\bfseries\fontsize{8.5}{10}\selectfont\color{accentdeep}#1}%
+    }\hspace{0.75cm}%
+  }%
+  {\sffamily\bfseries\fontsize{12}{14.5}\selectfont\displayspace\color{ink}#2}%
+  \par\vspace{4pt}\nobreak
+}
+
+% --- Zero-Height Left-Margin Rail Note (Zero impact on main column flow) ---
+\newcommand{\railnote}[2]{%
+  \noindent\makebox[0pt][r]{%
+    \raisebox{0pt}[0pt][0pt]{%
+      \parbox[t]{2.85cm}{%
+        \raggedleft\linespread{1.15}\selectfont
+        {\ttfamily\bfseries\fontsize{7.6}{9.5}\selectfont\color{accentdeep}#1}\\[2pt]
+        {\fontsize{7.6}{10}\selectfont\color{stone}#2}%
+      }%
+    }\hspace{0.75cm}%
+  }\ignorespaces
+}
+
+% --- Left-Border Hairline Callout (Anti-Box Discipline) ---
+\newcommand{\accentbar}[1]{%
+  \par\vspace{3pt}
+  \noindent\begin{tabular}{!{\color{accent}\vrule width 2pt}p{\dimexpr\linewidth-14pt\relax}}
+    #1
+  \end{tabular}
+  \par\vspace{4pt}
+}
+
+% --- Custom Crisp Bullet List ---
+\newenvironment{swisslist}{%
+  \begin{list}{\textcolor{accent}{\rule[0.35ex]{0.72ex}{0.72ex}}}{%
+    \setlength{\leftmargin}{1.3em}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{2.5pt}%
+    \setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}}
+
+% --- Compact Bullet List inside Tables ---
+\newenvironment{tablelist}{%
+  \vspace{-4pt}
+  \begin{list}{\textcolor{accent}{\rule[0.35ex]{0.68ex}{0.68ex}}}{%
+    \setlength{\leftmargin}{1.2em}%
+    \setlength{\itemsep}{0.8pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}\vspace{-6pt}}
+
+% --- Inline Technical Tag ---
+\newcommand{\techtag}[1]{%
+  \tikz[baseline=(X.base)] \node[inner xsep=4pt, inner ysep=1.5pt, fill=accenttint, draw=accent!65, line width=0.35pt, rounded corners=1pt, font=\ttfamily\fontsize{7.4}{9}\selectfont, text=ink] (X) {#1};%
+}
+
+% --- Booktabs Table Styling ---
+\renewcommand{\arraystretch}{1.26}
+
+% ==============================================================================
+\begin{document}
+
+% ==============================================================================
+% PAGE 1: FULL-BLEED ARCHITECTURAL BLUEPRINT COVER
+% ==============================================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  % Full-bleed dark carbon top hero canvas
+  \fill[ink] (current page.north west) rectangle ($(current page.north east)+(0,-19.8cm)$);
+
+  % Full-bleed warm off-white lower dossier band
+  \fill[paper] ($(current page.north west)+(0,-19.8cm)$) rectangle (current page.south east);
+
+  % Full-bleed signature accent (#7FBBB3) left architectural spine
+  \fill[accent] (current page.north west) rectangle ($(current page.south west)+(1.15cm,0)$);
+
+  % Subtle architectural blueprint grid on dark canvas
+  \foreach \x in {2.4,4.8,7.2,9.6,12.0,14.4,16.8,19.2} {
+    \draw[white, opacity=0.05, line width=0.35pt]
+      ($(current page.north west)+(\x cm,0)$) --
+      ($(current page.north west)+(\x cm,-19.8cm)$);
+  }
+  \foreach \y in {2.4,4.8,7.2,9.6,12.0,14.4,16.8,19.2} {
+    \draw[white, opacity=0.05, line width=0.35pt]
+      ($(current page.north west)+(1.15cm,-\y cm)$) --
+      ($(current page.north east)+(0,-\y cm)$);
+  }
+
+  % Architectural geometric accent composition (top-right SoC / chip schematic motif)
+  \draw[accent, opacity=0.45, line width=0.8pt]
+    ($(current page.north east)+(-6.2cm,-2.6cm)$) rectangle ($(current page.north east)+(-1.6cm,-7.2cm)$);
+  \draw[accent, opacity=0.25, line width=0.5pt]
+    ($(current page.north east)+(-5.4cm,-3.4cm)$) rectangle ($(current page.north east)+(-2.4cm,-6.4cm)$);
+  \fill[accent, opacity=0.14]
+    ($(current page.north east)+(-4.8cm,-4.0cm)$) rectangle ($(current page.north east)+(-3.0cm,-5.8cm)$);
+  \foreach \i in {0,1,2,3,4} {
+    \draw[accent, opacity=0.55, line width=0.7pt]
+      ($(current page.north east)+(-6.8cm,-3.3cm-\i*0.8cm)$) --
+      ($(current page.north east)+(-6.2cm,-3.3cm-\i*0.8cm)$);
+    \draw[accent, opacity=0.55, line width=0.7pt]
+      ($(current page.north east)+(-1.6cm,-3.3cm-\i*0.8cm)$) --
+      ($(current page.north east)+(-1.0cm,-3.3cm-\i*0.8cm)$);
+    \draw[accent, opacity=0.55, line width=0.7pt]
+      ($(current page.north east)+(-5.5cm+\i*0.8cm,-2.0cm)$) --
+      ($(current page.north east)+(-5.5cm+\i*0.8cm,-2.6cm)$);
+    \draw[accent, opacity=0.55, line width=0.7pt]
+      ($(current page.north east)+(-5.5cm+\i*0.8cm,-7.2cm)$) --
+      ($(current page.north east)+(-5.5cm+\i*0.8cm,-7.8cm)$);
+  }
+  \node[font=\ttfamily\fontsize{7.5}{9}\selectfont, text=accent]
+    at ($(current page.north east)+(-3.9cm,-4.9cm)$) {SoC // RTOS};
+
+  % Coordinate crosshairs
+  \foreach \px/\py in {2.4/-2.4, 2.4/-17.4, 19.2/-17.4} {
+    \draw[accent, line width=0.6pt]
+      ($(current page.north west)+(\px cm - 0.18cm, \py cm)$) --
+      ($(current page.north west)+(\px cm + 0.18cm, \py cm)$)
+      ($(current page.north west)+(\px cm, \py cm - 0.18cm)$) --
+      ($(current page.north west)+(\px cm, \py cm + 0.18cm)$);
+  }
+
+  % Vertical spine typography
+  \node[anchor=center, rotate=90, font=\ttfamily\bfseries\fontsize{8.5}{10}\selectfont, text=ink]
+    at ($(current page.west)+(0.58cm,3.2cm)$)
+    {SS004.6 \quad // \quad NHÓM 6 \quad // \quad UIT};
+
+  % Top metadata block
+  \node[anchor=north west, text width=11.5cm, inner sep=0pt]
+    at ($(current page.north west)+(2.4cm,-2.7cm)$) {%
+      {\ttfamily\fontsize{8.2}{11}\selectfont\color{accent}%
+        ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\\
+        TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN (UIT)}\\[10pt]
+      {\ttfamily\fontsize{7.8}{10}\selectfont\color{white!70}%
+        HỌC PHẦN: SS004.6 — KỸ NĂNG NGHỀ NGHIỆP\\
+        GIẢNG VIÊN: TOANNV@UIT.EDU.VN}%
+    };
+
+  % Giant cropped watermark numeral "06"
+  \node[anchor=south east, inner sep=0pt, font=\sffamily\bfseries\fontsize{120}{100}\selectfont, text=accent, opacity=0.14]
+    at ($(current page.north east)+(-1.2cm,-19.3cm)$) {06};
+
+  % Main Hero Title (Extreme scale contrast: 38pt Be Vietnam Pro ExtraBold)
+  \node[anchor=north west, text width=16.5cm, inner sep=0pt]
+    at ($(current page.north west)+(2.4cm,-9.0cm)$) {%
+      {\ttfamily\fontsize{8.5}{10}\selectfont\color{accent}%
+        BÁO CÁO KHẢO SÁT VỊ TRÍ VIỆC LÀM \& HỢP ĐỒNG NHÓM}\\[12pt]
+      {\sffamily\bfseries\fontsize{38}{40}\selectfont\displayspace\color{white}%
+        Kỹ sư hệ thống\\nhúng cấp cao}\\[14pt]
+      {\sffamily\fontsize{16}{19}\selectfont\color{accent}%
+        Senior Embedded Systems Engineer}\\[16pt]
+      {\color{accent}\rule{3.2cm}{2pt}}\\[12pt]
+      {\fontsize{10}{15}\selectfont\color{white!80}%
+        Định hướng nghề nghiệp sau 5 năm tốt nghiệp đại học \textcolor{accent}{//} Khảo sát 6 doanh nghiệp công nghệ hàng đầu (Bosch, Renesas, NXP, Intel, Synopsys) \& Tổng hợp khung năng lực chuyên sâu.}%
+    };
+
+  % Accent divider rule between dark hero and off-white footer band
+  \draw[accent, line width=2.2pt]
+    ($(current page.north west)+(1.15cm,-19.8cm)$) --
+    ($(current page.north east)+(0,-19.8cm)$);
+
+  % Lower off-white dossier metadata & 4-member roster
+  \node[anchor=north west, text width=16.8cm, inner sep=0pt]
+    at ($(current page.north west)+(2.4cm,-20.65cm)$) {%
+      {\ttfamily\bfseries\fontsize{8}{10}\selectfont\color{accentdeep}%
+        THÀNH VIÊN THỰC HIỆN \quad // \quad NHÓM 6 (4 THÀNH VIÊN THEO NGOẠI LỆ ĐƯỢC CHẤP THUẬN)}\\[8pt]
+      \renewcommand{\arraystretch}{1.35}%
+      \begin{tabular}{@{}p{0.9cm}p{5.5cm}p{2.8cm}p{6.2cm}@{}}
+        \toprule
+        \thl{STT} & \thl{HỌ VÀ TÊN} & \thl{MSSV} & \thl{VAI TRÒ} \\
+        \midrule
+        \ttfamily 01 & \textbf{Nguyễn Lâm Thanh Quý} & \ttfamily 26730127 & Trưởng nhóm, điều phối \& nộp bài \\
+        \ttfamily 02 & \textbf{Dương Thanh Quí} & \ttfamily 23730041 & Thành viên \\
+        \ttfamily 03 & \textbf{Lưu Khoa Học} & \ttfamily 26730102 & Thành viên \\
+        \ttfamily 04 & \textbf{Lê Thị Len} & \ttfamily 26730110 & Thành viên \\
+        \bottomrule
+      \end{tabular}
+    };
+
+  % Bottom cover colophon
+  \node[anchor=south west, inner sep=0pt, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+    at ($(current page.south west)+(2.4cm,1.25cm)$)
+    {FILE: 26730127\_23730041\_26730102\_26730110.PDF};
+  \node[anchor=south east, inner sep=0pt, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+    at ($(current page.south east)+(-1.8cm,1.25cm)$)
+    {CÔNG CỤ: ZALO \textbullet{} SLACK \textbullet{} LINEAR \textbullet{} OVERLEAF};
+\end{tikzpicture}
+\null
+\clearpage
+
+% ==============================================================================
+% PAGE 2–3: SECTION 01 — HỢP ĐỒNG NHÓM 6
+% ==============================================================================
+\archsection{01}{TEAM CHARTER}{Hợp đồng nhóm 6}
+
+Hợp đồng này xác lập cơ cấu tổ chức, không gian cộng tác số, nguyên tắc ra quyết định và phân bổ trách nhiệm cho Nhóm 6 trong quá trình thực hiện bài tập khảo sát vị trí việc làm thuộc học phần \textbf{SS004.6}.
+
+\archsub{1.1}{Thông tin thành viên}
+\railnote{CƠ CẤU NHÓM}{4 thành viên theo ngoại lệ được chấp thuận.}%
+\noindent\begin{tabularx}{\linewidth}{@{}l X l X@{}}
+  \toprule
+  \thl{STT} & \thl{HỌ VÀ TÊN} & \thl{MSSV} & \thl{VAI TRÒ} \\
+  \midrule
+  \ttfamily 01 & \textbf{Nguyễn Lâm Thanh Quý} & \ttfamily 26730127 & Trưởng nhóm, điều phối \& nộp bài \\
+  \ttfamily 02 & Dương Thanh Quí & \ttfamily 23730041 & Thành viên \\
+  \ttfamily 03 & Lưu Khoa Học & \ttfamily 26730102 & Thành viên \\
+  \ttfamily 04 & Lê Thị Len & \ttfamily 26730110 & Thành viên \\
+  \bottomrule
+\end{tabularx}
+
+\archsub{1.2}{Không gian và Công cụ làm việc nhóm}
+Nhóm đồng bộ quy trình làm việc trên bốn nền tảng chuyên biệt để đảm bảo tính minh bạch về tiến độ và phiên bản tài liệu:
+\begin{swisslist}
+  \item \textbf{Zalo (Kênh trao đổi chính):} Thảo luận nhanh, gọi thoại chốt việc và trao đổi nội bộ nhóm.
+  \item \textbf{Slack (Kênh học phần):} Trao đổi chung và liên hệ giảng viên khi có thắc mắc (\texttt{Channel ID: C0CLSCSA34G}).
+  \item \textbf{Linear (Quản lý tiến độ):} Theo dõi và chia task theo trạng thái \textit{Todo / In Progress / Done} — \href{https://linear.app/8lackfish/project/ss004g11cn1cntt-ss004-6-team-6-06b7a4982555/overview}{\nolinkurl{linear.app/8lackfish/project/ss004g11cn1cntt-ss004-6-team-6-06b7a4982555/overview}}
+  \item \textbf{Overleaf (Soạn thảo báo cáo):} Viết LaTeX và xuất file PDF — \href{https://www.overleaf.com/project/6b028fd8ad13f930d17a18b5/share\#bfc608e7f9aec1234a5f73ac8cf0e19d3358fbab883f867e}{\nolinkurl{overleaf.com/project/6b028fd8ad13f930d17a18b5/share\#bfc608e7f9aec1234a5f73ac8cf0e19d3358fbab883f867e}}
+\end{swisslist}
+
+\archsub{1.3}{Quy tắc làm việc, Tỉ lệ biểu quyết \& Kỷ luật}
+\railnote{BIỂU QUYẾT}{Ngưỡng thông qua tối thiểu 75\% (3/4 thành viên).}%
+\accentbar{%
+  \textbf{Tỉ lệ biểu quyết:} Mọi quyết định chung của nhóm được thông qua khi có ít nhất \textbf{3/4 thành viên (75\%)} đồng ý.\\[3pt]
+  \textbf{Liên lạc \& Deadline:} Phản hồi tin nhắn quan trọng trong vòng \textbf{12--24 giờ}; báo trước nếu trễ hạn. Trường hợp trễ hạn kéo dài hoặc không tham gia làm việc sẽ bị điều chỉnh tỉ lệ đóng góp ở Mục 5 (Đánh giá hợp đồng nhóm).
+}
+
+\clearpage
+
+\archsub{1.4}{Phân công công việc dự kiến}
+\railnote{TỈ LỆ PHÂN BỔ}{Mỗi thành viên đảm nhận đồng đều 25\% khối lượng.}%
+\noindent\begin{tabularx}{\linewidth}{@{}p{3.9cm} X r@{}}
+  \toprule
+  \thl{THÀNH VIÊN} & \thl{NHIỆM VỤ CHÍNH} & \thr{TỈ LỆ} \\
+  \midrule
+  \textbf{Nguyễn Lâm Thanh Quý} & Soạn Mục 1, Mục 2, Mục 5; tìm 2--3 JD; kiểm tra tổng thể và nộp PDF. & \ttfamily 25\% \\
+  \textbf{Dương Thanh Quí} & Tìm 2--3 JD; tổng hợp yêu cầu \textbf{Chuyên môn} (Mục 4). & \ttfamily 25\% \\
+  \textbf{Lưu Khoa Học} & Tìm 2--3 JD; tổng hợp yêu cầu \textbf{Kỹ năng \& Thái độ} (Mục 4). & \ttfamily 25\% \\
+  \textbf{Lê Thị Len} & Tìm 2--3 JD; tổng hợp yêu cầu \textbf{Khác} (Mục 4); dựng khung LaTeX trên Overleaf. & \ttfamily 25\% \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{12pt}
+\archsub{1.5}{Cam kết \& Xác nhận của các thành viên}
+Cả 4 thành viên đã đọc, thống nhất và cam kết thực hiện đúng các nội dung trong hợp đồng nhóm này.
+
+\vspace{14pt}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+  {\ttfamily\scriptsize\color{stone}THÀNH VIÊN 1} &
+  {\ttfamily\scriptsize\color{stone}THÀNH VIÊN 2} &
+  {\ttfamily\scriptsize\color{stone}THÀNH VIÊN 3} &
+  {\ttfamily\scriptsize\color{stone}THÀNH VIÊN 4} \\[26pt]
+  {\color{rulelight}\rule{2.7cm}{0.5pt}} &
+  {\color{rulelight}\rule{2.7cm}{0.5pt}} &
+  {\color{rulelight}\rule{2.7cm}{0.5pt}} &
+  {\color{rulelight}\rule{2.7cm}{0.5pt}} \\[3pt]
+  {\footnotesize\itshape\color{stone}(Ký tên)} &
+  {\footnotesize\itshape\color{stone}(Ký tên)} &
+  {\footnotesize\itshape\color{stone}(Ký tên)} &
+  {\footnotesize\itshape\color{stone}(Ký tên)} \\[4pt]
+  \textbf{\footnotesize Nguyễn Lâm Thanh Quý} &
+  \textbf{\footnotesize Dương Thanh Quí} &
+  \textbf{\footnotesize Lưu Khoa Học} &
+  \textbf{\footnotesize Lê Thị Len} \\
+\end{tabularx}
+
+\clearpage
+
+% ==============================================================================
+% PAGE 4: SECTION 02 (TÊN VỊ TRÍ) & SECTION 03 (3.1, 3.2)
+% ==============================================================================
+\archsection{02}{TARGET ROLE}{Tên vị trí việc làm}
+
+\noindent\begin{tikzpicture}[baseline=(card.north)]
+  \coordinate (card) at (0, 2.95cm);
+  % Left-rail metadata aligned cleanly to top of bilingual specimen card
+  \node[overlay, anchor=north east, text width=2.85cm, align=right, inner sep=0pt]
+    at (-0.75cm, 2.90cm) {%
+      \linespread{1.15}\selectfont
+      {\ttfamily\bfseries\fontsize{7.6}{9.5}\selectfont\color{accentdeep}LỘ TRÌNH}\\[2pt]
+      {\fontsize{7.6}{10}\selectfont\color{stone}Mục tiêu sau 5 năm kể từ khi tốt nghiệp đại học.}%
+    };
+
+  \fill[paper] (0,0) rectangle (\linewidth, 2.95cm);
+  \fill[accent] (0,0) rectangle (0.18cm, 2.95cm);
+  \draw[rulelight, line width=0.4pt] (0.18cm, 0) rectangle (\linewidth, 2.95cm);
+
+  \node[anchor=north west, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+    at (0.55cm, 2.68cm) {TIẾNG VIỆT};
+  \node[anchor=north west, font=\sffamily\bfseries\fontsize{18}{20}\selectfont\displayspace, text=ink]
+    at (0.55cm, 2.26cm) {Kỹ sư hệ thống nhúng cấp cao};
+
+  \draw[rulelight, line width=0.4pt] (0.55cm, 1.46cm) -- (\linewidth-0.55cm, 1.46cm);
+
+  \node[anchor=north west, font=\ttfamily\fontsize{7.5}{9}\selectfont, text=stone]
+    at (0.55cm, 1.24cm) {TIẾNG ANH};
+  \node[anchor=north west, font=\sffamily\bfseries\fontsize{15}{18}\selectfont\displayspace, text=accentdeep]
+    at (0.55cm, 0.84cm) {Senior Embedded Systems Engineer};
+\end{tikzpicture}
+
+\vspace{16pt}
+\archsection{03}{ROLE OVERVIEW}{Mô tả vị trí việc làm}
+
+\archsub{3.1}{Giới thiệu vị trí việc làm}
+\railnote{DOANH NGHIỆP\\MỤC TIÊU}{Bosch, Renesas, NXP, Synopsys, Intel, Ampere Computing.}%
+\textbf{Senior Embedded Systems Engineer} là kỹ sư chịu trách nhiệm thiết kế, phát triển, tối ưu và bảo trì các hệ thống nhúng được tích hợp trong các thiết bị điện tử, ô tô, thiết bị IoT, thiết bị y tế và các hệ thống công nghiệp. Ngoài việc tham gia lập trình và thiết kế phần mềm nhúng, vị trí này còn đảm nhiệm vai trò dẫn dắt kỹ thuật, hỗ trợ các kỹ sư cấp dưới và tham gia vào quá trình đưa ra các quyết định về kiến trúc hệ thống.
+
+Sau khoảng 5 năm kể từ khi tốt nghiệp đại học, nhóm mong muốn đảm nhận vị trí Senior Embedded Systems Engineer tại các công ty công nghệ hàng đầu như \textbf{Bosch}, \textbf{Renesas}, \textbf{NXP}, \textbf{Synopsys}, \textbf{Intel}, \textbf{Ampere Computing} hoặc các doanh nghiệp phát triển sản phẩm nhúng trong lĩnh vực ô tô và IoT.
+
+\archsub{3.2}{Lý do lựa chọn}
+\noindent\begin{tabularx}{\linewidth}{@{}l X@{}}
+  \toprule
+  \thl{ID} & \thl{ĐỘNG LỰC \& GIÁ TRỊ NGHỀ NGHIỆP} \\
+  \midrule
+  \ttfamily\color{accentdeep}01 & Lĩnh vực nhúng là nền tảng cốt lõi của IoT, Automotive và Industry 4.0. \\
+  \ttfamily\color{accentdeep}02 & Có nhu cầu nhân lực chất lượng cao, tính bền vững nghề nghiệp lớn. \\
+  \ttfamily\color{accentdeep}03 & Mức lương hấp dẫn đối với kỹ sư có kinh nghiệm thực chiến. \\
+  \ttfamily\color{accentdeep}04 & Có nhiều cơ hội làm việc giao thoa trực tiếp giữa phần cứng và phần mềm. \\
+  \ttfamily\color{accentdeep}05 & Được tham gia phát triển các sản phẩm công nghệ thực tế có giá trị ứng dụng cao. \\
+  \bottomrule
+\end{tabularx}
+
+\clearpage
+
+% ==============================================================================
+% PAGE 5: 4-LAYER ARCHITECTURE STACK + SECTION 3.3 (COMPANIES 01–02)
+% ==============================================================================
+\noindent\begin{tikzpicture}[
+  % Chữ nằm trong chính node layer: box tự cao theo nội dung, padding đều 4 cạnh.
+  layer/.style={
+    draw=rulelight, line width=0.5pt, fill=paper,
+    text width=10.92cm, inner xsep=0.30cm, inner ysep=0.24cm,
+    minimum height=1.80cm, anchor=west, align=left,
+    font=\fontsize{8.0}{10.6}\selectfont
+  },
+  tag/.style={
+    fill=ink, text=accent, font=\ttfamily\bfseries\fontsize{7.4}{9}\selectfont,
+    minimum width=2.65cm, minimum height=1.80cm, align=center, anchor=west
+  },
+]
+  \newcommand{\layerbody}[2]{\textbf{#1}\\[3pt]{\color{stone}#2}}
+
+  % Left-rail caption aligned cleanly to top of diagram
+  \node[overlay, anchor=north east, text width=2.85cm, align=right, inner sep=0pt]
+    at (-0.75cm, 7.05cm) {%
+      \linespread{1.15}\selectfont
+      {\ttfamily\bfseries\fontsize{7.6}{9.5}\selectfont\color{accentdeep}SƠ ĐỒ KIẾN TRÚC}\\[2pt]
+      {\fontsize{7.6}{10}\selectfont\color{stone}Bốn tầng công nghệ trọng tâm của Senior Embedded Systems Engineer.}%
+    };
+
+  % Layer 4
+  \node[tag] (t4) at (0, 6.15) {L4 // DOMAIN\\[-1pt]\fontsize{6.5}{8}\selectfont STANDARDS};
+  \node[layer, fill=accenttint, draw=accent] (l4) at (2.82, 6.15)
+    {\layerbody{Ứng dụng \& Tiêu chuẩn công nghiệp}{ADAS, Sensor Fusion, Autonomous Robotics, IoT \textbullet{} AUTOSAR, ISO~26262, ASPICE, MISRA~C}};
+
+  % Layer 3
+  \node[tag] (t3) at (0, 4.10) {L3 // OS \&\\[-1pt]\fontsize{6.5}{8}\selectfont MIDDLEWARE};
+  \node[layer] (l3) at (2.82, 4.10)
+    {\layerbody{Hệ điều hành nhúng \& Middleware}{Embedded Linux, Linux Kernel, FreeRTOS, Zephyr, ROS2 \textbullet{} SDK, API, Middleware}};
+
+  % Layer 2
+  \node[tag] (t2) at (0, 2.05) {L2 // FIRMWARE\\[-1pt]\fontsize{6.5}{8}\selectfont LOW-LEVEL};
+  \node[layer] (l2) at (2.82, 2.05)
+    {\layerbody{Firmware, Bootloader \& Device Drivers}{C/C++, Embedded C, Boot ROM, BSP (Board Support Package), Model-Based Development}};
+
+  % Layer 1
+  \node[tag, fill=accent, text=ink] (t1) at (0, 0) {L1 // SILICON\\[-1pt]\fontsize{6.5}{8}\selectfont HARDWARE};
+  \node[layer] (l1) at (2.82, 0)
+    {\layerbody{Phần cứng, Giao tiếp \& Kiểm chứng vật lý}{STM32, ARM Cortex-M/A, ESP32, R-Car, FPGA \textbullet{} UART, SPI, I2C, CAN, Ethernet, USB, JTAG}};
+
+  % Vertical architectural connectors (nối mép trên tag dưới tới mép dưới tag trên)
+  \foreach \lo/\hi in {t1/t2, t2/t3, t3/t4} {
+    \draw[accent, line width=1pt, -{Stealth[length=4pt]}] (\lo.north) -- (\hi.south);
+  }
+\end{tikzpicture}
+
+\vspace{12pt}
+\archsub{3.3}{Khảo sát Job Description (6 doanh nghiệp công nghệ)}
+Dưới đây là mô tả công việc thực tế được nhóm thu thập từ 6 doanh nghiệp và mảng sản phẩm tiêu biểu trong ngành công nghiệp bán dẫn, ô tô và hệ thống nhúng.
+
+\vspace{4pt}
+% --- Company 01 ---
+\railnote{01 // AUTOMOTIVE}{Bosch Global\\Software Technologies}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Bosch Global Software Technologies}
+\begin{swisslist}
+  \item Phân tích yêu cầu khách hàng và yêu cầu hệ thống.
+  \item Thiết kế kiến trúc phần mềm nhúng cho các hệ thống ô tô như ABS, ESP, AEB và Electronic Parking Brake.
+  \item Phát triển, kiểm thử và gỡ lỗi phần mềm nhúng bằng C/C++ hoặc phương pháp Model-Based Development.
+  \item Thực hiện tích hợp phần mềm, hiệu chỉnh hệ thống và xác nhận trên xe thực tế.
+  \item Phối hợp với các nhóm kỹ thuật toàn cầu để bảo đảm chất lượng sản phẩm và tiến độ dự án.
+\end{swisslist}
+\vspace{3pt}{\color{rulelight}\rule{\linewidth}{0.4pt}}\vspace{5pt}
+
+% --- Company 02 ---
+\railnote{02 // MCU \& RTOS}{Renesas\\Electronics}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Renesas Electronics}
+\begin{swisslist}
+  \item Thiết kế và phát triển các thành phần phần mềm nền tảng cho vi điều khiển và vi xử lý.
+  \item Xây dựng driver mức thấp (Low-level Drivers), Middleware và RTOS.
+  \item Viết, kiểm thử và tài liệu hóa phần mềm nhúng.
+  \item Đảm bảo chất lượng sản phẩm từ giai đoạn thiết kế đến xác minh.
+  \item Hướng dẫn và hỗ trợ các kỹ sư cấp thấp hơn trong nhóm.
+  \item Tham gia lập kế hoạch dự án và theo dõi tiến độ phát triển.
+\end{swisslist}
+
+\clearpage
+
+% ==============================================================================
+% PAGE 6: SECTION 3.3 (COMPANIES 03–05)
+% ==============================================================================
+% --- Company 03 ---
+\railnote{03 // RADAR \& SDK}{NXP\\Semiconductors}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont NXP Semiconductors}
+\begin{swisslist}
+  \item Phát triển và bảo trì các thuật toán xử lý tín hiệu radar cho nền tảng ô tô.
+  \item Xây dựng và tối ưu các driver phần mềm cho vi điều khiển NXP.
+  \item Làm việc với nhóm kiểm thử hệ thống để đảm bảo chất lượng sản phẩm.
+  \item Hỗ trợ các hoạt động phát hành phần mềm theo lộ trình sản phẩm.
+  \item Tham gia quy trình Agile Scrum và phối hợp với các nhóm toàn cầu.
+  \item Phát triển SDK, middleware và API cho các nền tảng nhúng.
+\end{swisslist}
+\vspace{4pt}{\color{rulelight}\rule{\linewidth}{0.4pt}}\vspace{6pt}
+
+% --- Company 04 ---
+\railnote{04 // FIRMWARE \& AI}{Intel\\Corporation}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Intel}
+\begin{swisslist}
+  \item Phát triển và duy trì firmware nhúng cho các bộ xử lý, AI Accelerator và GPU.
+  \item Thiết kế Bootloader, Boot ROM và Device Drivers trên RTOS.
+  \item Tối ưu hóa hiệu năng hệ thống nhúng và xử lý các vấn đề kỹ thuật phức tạp.
+  \item Phối hợp với đội ngũ phần cứng và kiến trúc hệ thống để phát triển sản phẩm.
+  \item Tham gia các hoạt động kiểm thử, mô phỏng và xác thực phần mềm trước khi sản phẩm được triển khai.
+  \item Hướng dẫn các kỹ sư trẻ và tham gia thảo luận kiến trúc hệ thống.
+\end{swisslist}
+\vspace{4pt}{\color{rulelight}\rule{\linewidth}{0.4pt}}\vspace{6pt}
+
+% --- Company 05 ---
+\railnote{05 // SILICON \& EDA}{Synopsys}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Synopsys}
+\begin{swisslist}
+  \item Thiết kế và tối ưu hóa các khối nhớ nhúng (SRAM, ROM, Register File).
+  \item Phân tích và xác minh mạch ở mức transistor.
+  \item Thực hiện mô phỏng SPICE, kiểm tra độ tin cậy và hiệu năng của thiết kế.
+  \item Phối hợp với nhóm Physical Design và CAD để tích hợp vào quy trình thiết kế chip.
+  \item Điều tra lỗi trên silicon và tối ưu hiệu suất hệ thống.
+  \item Hướng dẫn các kỹ sư cấp dưới về kỹ thuật thiết kế và xác minh.
+\end{swisslist}
+
+\clearpage
+
+% ==============================================================================
+% PAGE 7: COMPANY 06 + MATRIX + 3.4 TỔNG KẾT JD
+% ==============================================================================
+% --- Company 06 ---
+\railnote{06 // R-CAR \& ADAS}{Renesas\\(Robotics \& Auto)}%
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont Renesas (Robotics \& Automotive Platform)}
+\begin{swisslist}
+  \item Thiết kế và triển khai firmware, BSP và middleware cho nền tảng R-Car.
+  \item Phát triển các giải pháp Automotive và Robotics.
+  \item Thực hiện bring-up hệ thống và debug driver mức thấp.
+  \item Làm việc với các giao thức phần cứng như Ethernet AVB/TSN, MIPI CSI-2, I2C, UART.
+  \item Tích hợp Linux, ROS2, Zephyr và FreeRTOS cho các hệ thống nhúng hiệu năng cao.
+  \item Hỗ trợ các ứng dụng ADAS, Sensor Fusion và Autonomous Robotics.
+\end{swisslist}
+
+\vspace{8pt}
+% --- Cross-Company JD Focus Matrix ---
+\newcommand{\doton}{\textcolor{accent}{\large\textbullet}}
+\newcommand{\dotoff}{\textcolor{rulelight}{\large\textbullet}}
+\railnote{MA TRẬN\\ĐỐI CHIẾU}{Phạm vi nhiệm vụ trọng tâm qua 6 JD khảo sát.}%
+\noindent\begin{tabularx}{\linewidth}{@{}X c c c c c c@{}}
+  \toprule
+  \thl{NHÓM NHIỆM VỤ TRỌNG TÂM} &
+  \thc{Bosch} & \thc{Renesas} & \thc{NXP} & \thc{Intel} & \thc{Synopsys} & \thc{R-Car} \\
+  \midrule
+  Firmware / Driver / Thiết kế mức thấp & \doton & \doton & \doton & \doton & \doton & \doton \\
+  Kiểm thử, mô phỏng, xác minh \& debug & \doton & \doton & \doton & \doton & \doton & \doton \\
+  Phối hợp nhóm phần cứng / toàn cầu & \doton & \doton & \doton & \doton & \doton & \doton \\
+  Embedded Linux / RTOS / Middleware & \dotoff & \doton & \doton & \doton & \dotoff & \doton \\
+  Automotive / ADAS / Robotics & \doton & \dotoff & \doton & \dotoff & \dotoff & \doton \\
+  Hướng dẫn kỹ sư trẻ \& quản lý kỹ thuật & \dotoff & \doton & \dotoff & \doton & \doton & \dotoff \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\archsub{3.4}{Tổng kết Job Description}
+Sau khi khảo sát nhiều doanh nghiệp trong lĩnh vực Embedded Systems, nhóm nhận thấy vị trí \textbf{Senior Embedded Systems Engineer} thường bao gồm 8 nhiệm vụ cốt lõi sau:
+\begin{swisslist}
+  \item Phân tích yêu cầu hệ thống và thiết kế kiến trúc phần mềm nhúng.
+  \item Phát triển firmware bằng C/C++ cho vi điều khiển và vi xử lý.
+  \item Xây dựng Device Driver, Middleware và BSP.
+  \item Tích hợp và tối ưu Embedded Linux hoặc RTOS.
+  \item Kiểm thử, xác minh và gỡ lỗi phần mềm trên phần cứng thực tế.
+  \item Phối hợp với đội ngũ phần cứng, hệ thống và khách hàng.
+  \item Hướng dẫn kỹ sư cấp dưới và tham gia các hoạt động quản lý kỹ thuật.
+  \item Đảm bảo tuân thủ các tiêu chuẩn công nghiệp như \textbf{AUTOSAR}, \textbf{ISO 26262}, \textbf{ASPICE} và \textbf{MISRA C} trong các dự án Automotive.
+\end{swisslist}
+
+\clearpage
+
+% ==============================================================================
+% PAGE 8: SECTION 04 — TỔNG HỢP YÊU CẦU CÔNG VIỆC (SINGLE BALANCED PAGE)
+% ==============================================================================
+\begingroup\renewcommand{\arraystretch}{1.15}\setlength{\parskip}{3.5pt}
+\archsection{04}{COMPETENCY MATRIX}{Tổng hợp yêu cầu công việc}
+
+Dựa trên dữ liệu JD từ 6 doanh nghiệp, nhóm tổng hợp khung năng lực chuẩn cho vị trí \textbf{Senior Embedded Systems Engineer} theo 4 trụ cột: Chuyên môn, Kỹ năng, Thái độ và Yêu cầu bổ sung.
+
+\archsub{4.1}{Kiến thức chuyên môn}
+\railnote{5 TRỤ CỘT\\CHUYÊN MÔN}{Từ lập trình mức thấp đến tích hợp phần cứng -- phần mềm.}%
+\noindent\begin{tabularx}{\linewidth}{@{}p{3.5cm} X@{}}
+  \toprule
+  \thl{NHÓM KIẾN THỨC} & \thl{NỘI DUNG YÊU CẦU CHI TIẾT} \\
+  \midrule
+  \textbf{Kiến thức lập trình} &
+  \techtag{C/C++} \techtag{Embedded C} \techtag{Python} \techtag{Bash Script} \\[2pt]
+  \textbf{Hệ điều hành} &
+  \techtag{Embedded Linux} \techtag{Linux Kernel} \techtag{RTOS} \techtag{FreeRTOS} \techtag{Zephyr} \\[2pt]
+  \textbf{Kiến thức phần cứng} &
+  \techtag{Vi điều khiển STM32} \techtag{ARM Cortex-M} \techtag{ARM Cortex-A} \techtag{ESP32} \techtag{FPGA cơ bản} \\[2pt]
+  \textbf{Giao tiếp phần cứng} &
+  \techtag{UART} \techtag{SPI} \techtag{I2C} \techtag{CAN} \techtag{Ethernet} \techtag{USB} \\[2pt]
+  \textbf{Thiết kế hệ thống} &
+  \techtag{Device Driver} \techtag{BSP (Board Support Package)} \techtag{Firmware Architecture} \techtag{Hardware-Software Integration} \\
+  \bottomrule
+\end{tabularx}
+
+\archsub{4.2}{Kỹ năng}
+\noindent\begin{tabularx}{\linewidth}{@{}X@{\hspace{1.2em}}X@{}}
+  \toprule
+  \thla{KỸ NĂNG KỸ THUẬT} & \thla{KỸ NĂNG MỀM} \\
+  \midrule
+  \begin{tablelist}
+    \item Debug bằng \textbf{JTAG}
+    \item Sử dụng \textbf{Oscilloscope}
+    \item Sử dụng \textbf{Logic Analyzer}
+    \item Quản lý mã nguồn với \textbf{Git/GitLab}
+    \item Tự động hóa quy trình \textbf{CI/CD}
+  \end{tablelist} &
+  \begin{tablelist}
+    \item Làm việc nhóm hiệu quả
+    \item Đọc hiểu tài liệu chuyên ngành tiếng Anh
+    \item Trình bày kỹ thuật mạch lạc
+    \item Giải quyết vấn đề phức tạp
+    \item Quản lý dự án
+  \end{tablelist} \\
+  \bottomrule
+\end{tabularx}
+
+\clearpage
+\archsub{4.3 \& 4.4}{Thái độ nghề nghiệp \& Yêu cầu khác}
+\noindent\begin{tabularx}{\linewidth}{@{}X@{\hspace{1.2em}}X@{}}
+  \toprule
+  \thla{4.3 // THÁI ĐỘ NGHỀ NGHIỆP} & \thla{4.4 // YÊU CẦU KHÁC} \\
+  \midrule
+  \begin{tablelist}
+    \item Tinh thần học hỏi công nghệ mới.
+    \item Trách nhiệm cao với sản phẩm.
+    \item Cẩn thận, tỉ mỉ trong kiểm thử.
+    \item Chủ động hỗ trợ đồng đội.
+    \item Chấp nhận áp lực tiến độ dự án.
+  \end{tablelist} &
+  \begin{tablelist}
+    \item Chứng chỉ \textbf{TOEIC từ 700+} hoặc tương đương.
+    \item Có kinh nghiệm \textbf{3--5 năm} phát triển Embedded.
+    \item Có dự án thực tế sử dụng \textbf{STM32} hoặc \textbf{Embedded Linux}.
+    \item Có hiểu biết về \textbf{Automotive (AUTOSAR)} là lợi thế.
+    \item Có kinh nghiệm phát triển sản phẩm \textbf{IoT} là lợi thế.
+  \end{tablelist} \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+
+\clearpage
+
+% ==============================================================================
+% PAGE 9–10: SECTION 05 — ĐÁNH GIÁ HỢP ĐỒNG NHÓM
+% ==============================================================================
+\archsection{05}{TEAM EVALUATION}{Đánh giá hợp đồng nhóm}
+
+% --- Top KPI Strip ---
+\noindent\begin{tabularx}{\linewidth}{@{}X X X@{}}
+  \toprule
+  \thl{TỈ LỆ HOÀN THÀNH} & \thl{PHÂN BỔ KHỐI LƯỢNG} & \thl{NGUYÊN TẮC QUYẾT ĐỊNH} \\
+  {\sffamily\bfseries\fontsize{19}{23}\selectfont\color{accentdeep}100\%} &
+  {\sffamily\bfseries\fontsize{19}{23}\selectfont\color{ink}4 $\times$ 25\%} &
+  {\sffamily\bfseries\fontsize{19}{23}\selectfont\color{ink}75\% \small\color{stone}(3/4)} \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{8pt}
+
+\railnote{01 // TUÂN THỦ\\HỢP ĐỒNG}{Phân công rõ ràng\\ngay từ đầu.}%
+Trong quá trình thực hiện bài báo cáo khảo sát vị trí việc làm \textbf{Senior Embedded Systems Engineer}, nhóm đã tuân thủ các nội dung đã cam kết trong hợp đồng nhóm về phân công công việc, tiến độ thực hiện, phương thức trao đổi và quy trình biểu quyết. Mỗi thành viên đều được giao nhiệm vụ cụ thể ngay từ đầu nhằm bảo đảm khối lượng công việc được phân bổ hợp lý và phù hợp với năng lực của từng cá nhân.
+
+\vspace{3pt}
+\railnote{02 // CÔNG CỤ\\CỘNG TÁC}{Overleaf, Linear,\\Slack \& Zalo.}%
+Nhóm sử dụng \textbf{Overleaf} để biên soạn báo cáo, \textbf{Linear} để quản lý công việc, \textbf{Slack} và \textbf{Zalo} để trao đổi thông tin. Các công cụ này giúp nhóm theo dõi tiến độ thực hiện một cách hiệu quả, đồng thời tạo điều kiện để tất cả thành viên có thể đóng góp nội dung, chỉnh sửa tài liệu và trao đổi ý kiến mọi lúc. Trong quá trình làm việc, các thành viên thường xuyên cập nhật trạng thái công việc, báo cáo những khó khăn gặp phải và hỗ trợ lẫn nhau khi cần thiết.
+
+\vspace{3pt}
+\railnote{03 // TIẾN ĐỘ\\THỰC HIỆN}{Hoàn thành đúng\\thời hạn đề ra.}%
+Về tiến độ thực hiện, đa số các nhiệm vụ được hoàn thành đúng thời hạn đã đề ra. Một số công việc liên quan đến việc thu thập thông tin tuyển dụng và phân tích yêu cầu công việc của các doanh nghiệp trong lĩnh vực hệ thống nhúng cần nhiều thời gian hơn dự kiến do phải tìm kiếm và đối chiếu thông tin từ nhiều nguồn khác nhau. Tuy nhiên, nhờ sự phối hợp chặt chẽ giữa các thành viên, nhóm vẫn hoàn thành báo cáo đúng thời gian yêu cầu.
+
+\vspace{3pt}
+\railnote{04 // BIỂU QUYẾT\\DÂN CHỦ}{Đồng thuận đa số,\\hạn chế mâu thuẫn.}%
+Trong quá trình thảo luận, các quyết định quan trọng như lựa chọn vị trí nghề nghiệp khảo sát, lựa chọn doanh nghiệp tham khảo và phân bổ nội dung báo cáo đều được thực hiện dựa trên nguyên tắc biểu quyết dân chủ. Mỗi thành viên đều có quyền đưa ra ý kiến đóng góp và các quyết định được thông qua khi nhận được sự đồng thuận của đa số thành viên trong nhóm. Điều này giúp hạn chế các mâu thuẫn và bảo đảm tính khách quan trong quá trình làm việc.
+
+\vspace{3pt}
+\railnote{05 // KỸ NĂNG\\ĐẠT ĐƯỢC}{Nâng cao tính tự giác\\và kỹ năng mềm.}%
+Thông qua bài tập này, các thành viên không chỉ tìm hiểu sâu hơn về vị trí Senior Embedded Systems Engineer mà còn rèn luyện được nhiều kỹ năng mềm quan trọng như kỹ năng làm việc nhóm, quản lý thời gian, trao đổi và phản biện ý kiến, cũng như kỹ năng tìm kiếm và tổng hợp thông tin chuyên ngành. Nhóm nhận thấy việc xây dựng hợp đồng nhóm ngay từ đầu là cần thiết vì giúp xác định rõ trách nhiệm của từng thành viên, nâng cao tính tự giác và tạo động lực hoàn thành nhiệm vụ.
+
+\clearpage
+
+\railnote{06 // TỔNG KẾT\\CHUNG}{Hợp tác hiệu quả,\\trách nhiệm cao.}%
+\accentbar{%
+  Nhìn chung, nhóm đã thực hiện tốt các điều khoản đã cam kết trong hợp đồng nhóm. Mặc dù vẫn còn một số khó khăn về sắp xếp thời gian giữa các thành viên do lịch học và lịch làm việc khác nhau, nhưng những vấn đề này đã được giải quyết thông qua việc trao đổi thường xuyên và hỗ trợ lẫn nhau. Kết quả cuối cùng của báo cáo là minh chứng cho sự hợp tác hiệu quả, tinh thần trách nhiệm và sự nỗ lực của toàn bộ thành viên trong nhóm.
+}
+
+\vspace{10pt}
+\archsub{5.1}{Bảng đánh giá mức độ đóng góp}
+\newcommand{\donebar}{%
+  \tikz[baseline=-0.4ex]{
+    \fill[accent] (0,0) rectangle (1.6cm, 0.22cm);
+    \node[anchor=west, font=\ttfamily\bfseries\footnotesize, text=ink] at (1.72cm, 0.11cm) {100\%};
+  }%
+}
+\noindent\begin{tabularx}{\linewidth}{@{}l X l l r@{}}
+  \toprule
+  \thl{STT} & \thl{HỌ VÀ TÊN} & \thl{MSSV} & \thl{TỈ LỆ HOÀN THÀNH} & \thr{TỈ LỆ CÔNG VIỆC} \\
+  \midrule
+  \ttfamily 01 & \textbf{Nguyễn Lâm Thanh Quý} & \ttfamily 26730127 & \donebar & \ttfamily\bfseries 25\% \\
+  \ttfamily 02 & \textbf{Dương Thanh Quí} & \ttfamily 23730041 & \donebar & \ttfamily\bfseries 25\% \\
+  \ttfamily 03 & \textbf{Lưu Khoa Học} & \ttfamily 26730102 & \donebar & \ttfamily\bfseries 25\% \\
+  \ttfamily 04 & \textbf{Lê Thị Len} & \ttfamily 26730110 & \donebar & \ttfamily\bfseries 25\% \\
+  \bottomrule
+\end{tabularx}
+
+\end{document}
