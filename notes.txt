@@ -1,1 +1,2 @@
 Ghi chú học tập môn SS004 - Git.
+Dòng này được sửa trực tiếp trên GitHub.
